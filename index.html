@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="volt" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0C0E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UP" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>UP · 每天，再向上一点</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- UP 启动动画：蓄力 → 箭头破环飞出 → 拉进界面 -->
+  <div id="splash-screen" class="splash-screen" role="presentation" aria-hidden="true">
+    <div class="splash-glow"></div>
+    <div class="splash-stage">
+      <div id="splash-emblem" class="splash-emblem"></div>
+      <div class="splash-wordmark-block">
+        <div class="splash-wordmark">UP</div>
+        <div id="splash-slogan-cn" class="splash-slogan-cn">每天，再向上一点。</div>
+        <div id="splash-slogan-en" class="splash-slogan-en">A LITTLE FURTHER UP, EVERY DAY.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <header class="top-bar">
+      <div class="top-brand-row">
+        <button id="btn-brand-replay" class="brand-badge" type="button" aria-label="UP"></button>
+        <h1 id="top-title" class="app-title"><span id="top-page-name">器械</span></h1>
+      </div>
+      <div class="top-actions">
+        <button id="llm-badge" class="status-pill pill-warn hidden" type="button">
+          <span class="status-dot"></span>
+          <span id="llm-badge-text">配置 Key</span>
+        </button>
+        <button id="btn-quick-theme" class="icon-round-btn" type="button" aria-label="切换皮肤"></button>
+        <button id="btn-quick-mode" class="icon-round-btn" type="button" aria-label="切换深浅色"></button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <main id="main-content" class="main-content">
+      <!-- Tab 1: 器械 -->
+      <section id="tab-equipment" class="tab-panel active">
+        <div class="scan-bento">
+          <label class="scan-main">
+            <div class="row-between">
+              <span id="scan-camera-icon" class="camera-badge"></span>
+              <span class="scan-badge-pill">拍照识图</span>
+            </div>
+            <div class="scan-main-copy">
+              <div class="scan-main-title">拍摄器械</div>
+              <div class="scan-main-sub">智能识别并入库</div>
+            </div>
+            <input id="camera-photo-input" type="file" accept="image/*" capture="environment" hidden />
+          </label>
+          <div class="scan-side">
+            <label class="scan-sub-card">
+              <span id="scan-gallery-icon" class="mini-icon"></span>
+              <div class="scan-sub-title">相册导入</div>
+              <input id="gallery-photo-input" type="file" accept="image/*" hidden />
+            </label>
+            <button id="btn-open-manual-eq" class="scan-sub-card" type="button">
+              <span id="scan-manual-icon" class="mini-icon"></span>
+              <div class="scan-sub-title">手动添加</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="identify-progress" class="progress-banner hidden">正在识别器械...</div>
+        <div id="drafts-container" class="stack"></div>
+
+        <div class="section-block">
+          <div class="row-between">
+            <h2 class="section-title">全部器械</h2>
+            <span id="eq-count-badge" class="count-pill">0 台</span>
+          </div>
+          <div class="search-well">
+            <span id="eq-search-icon" class="search-well-icon"></span>
+            <input id="eq-search-input" type="search" placeholder="搜索器械或肌群" autocomplete="off" />
+          </div>
+          <div id="eq-filter-chips" class="chip-strip"></div>
+        </div>
+
+        <div id="equipment-list" class="eq-gallery"></div>
+      </section>
+
+      <!-- Tab 2: 训练 -->
+      <section id="tab-workout" class="tab-panel">
+        <div id="workout-hero-card" class="hero-card stack"></div>
+        <div id="plan-days-tabs" class="chip-strip"></div>
+
+        <div id="active-session-bar" class="session-banner hidden">
+          <div>
+            <strong id="session-title-text" class="session-banner-title">训练进行中</strong>
+            <div id="session-sets-count" class="muted">已完成 0 组</div>
+          </div>
+          <button id="btn-finish-session" class="btn btn-accent btn-sm" type="button">完成训练</button>
+        </div>
+
+        <div id="plan-items-list" class="stack"></div>
+      </section>
+
+      <!-- Tab 3: UP 教练 -->
+      <section id="tab-chat" class="tab-panel chat-panel">
+        <div id="chat-quick-bar" class="chat-quick-bar hidden">
+          <div class="chip-strip" id="chat-quick-chips"></div>
+          <button id="btn-clear-chat-top" class="icon-mini-btn" type="button" aria-label="新对话"></button>
+        </div>
+
+        <div id="chat-empty-state" class="chat-empty"></div>
+        <div id="chat-messages" class="chat-feed"></div>
+
+        <div class="chat-composer-dock">
+          <form id="chat-form" class="chat-composer">
+            <button id="btn-web-toggle" class="composer-web-btn active" type="button" aria-pressed="true" aria-label="联网搜索开关"></button>
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="问 UP 教练..."
+              autocomplete="off"
+            ></textarea>
+            <button id="btn-send-chat" class="chat-send-btn" type="submit" aria-label="发送"></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 4: 我的 -->
+      <section id="tab-profile" class="tab-panel">
+        <div id="profile-summary-card" class="hero-card stack"></div>
+        <div id="profile-analytics-card" class="surface-panel stack"></div>
+
+        <div class="surface-panel stack">
+          <div class="row-between">
+            <h2 class="section-title">肌群图谱</h2>
+            <div class="seg-toggle">
+              <button data-side="front" class="seg-btn anat-side-btn" type="button">正面</button>
+              <button data-side="back" class="seg-btn anat-side-btn active" type="button">背面</button>
+            </div>
+          </div>
+          <div id="anatomy-muscle-chips" class="chip-strip"></div>
+          <div id="anatomy-stage" class="anat-grid"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="row-between">
+            <h2 class="section-title">训练指南</h2>
+            <span id="kb-stats-label" class="muted"></span>
+          </div>
+          <div id="kb-bento-grid" class="kb-bento"></div>
+        </div>
+
+        <div class="surface-panel stack">
+          <div class="row-between">
+            <h2 class="section-title">训练笔记</h2>
+            <button id="btn-open-note-sheet" class="btn btn-soft btn-sm" type="button">记一条</button>
+          </div>
+          <div id="personal-notes-list" class="stack" style="gap:8px"></div>
+        </div>
+
+        <div class="surface-panel stack">
+          <div class="row-between">
+            <h2 class="section-title">主题外观</h2>
+            <button id="btn-profile-mode" class="btn btn-outline btn-sm" type="button">切浅色</button>
+          </div>
+          <div id="profile-theme-strip" class="theme-strip"></div>
+        </div>
+
+        <div class="grouped-list" id="profile-settings-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="equipment" type="button"></button>
+      <button class="nav-item" data-tab="workout" type="button"></button>
+      <button class="nav-item" data-tab="chat" type="button"></button>
+      <button class="nav-item" data-tab="profile" type="button"></button>
+    </nav>
+  </div>
+
+  <!-- 弹窗 1：手动添加器械 -->
+  <div id="modal-manual-eq" class="modal-backdrop hidden">
+    <div class="modal-sheet stack">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <h3 class="sheet-title">添加器械</h3>
+        <button class="icon-close" data-close="modal-manual-eq" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="manual-eq-form" class="stack">
+        <input id="man-photo-id" type="hidden" value="" />
+        <label class="field-label">器械名称 *
+          <input id="man-name" type="text" class="text-input" placeholder="如：坐姿推胸机" required />
+        </label>
+        <div class="grid-2">
+          <label class="field-label">阻力类型
+            <select id="man-resistance" class="text-input">
+              <option value="pin_loaded">插销配重</option>
+              <option value="plate_loaded">挂片器械</option>
+              <option value="cable">绳索 / 龙门架</option>
+              <option value="free_weight">自由重量</option>
+              <option value="rack">深蹲架 / 史密斯</option>
+              <option value="bench">训练凳</option>
+              <option value="cardio">有氧器械</option>
+              <option value="other">其他</option>
+            </select>
+          </label>
+          <label class="field-label">所在区域
+            <input id="man-zone" type="text" class="text-input" placeholder="如：二楼固定区" />
+          </label>
+        </div>
+        <label class="field-label">目标肌群
+          <input id="man-muscles" type="text" class="text-input" placeholder="如：胸、三头" />
+        </label>
+        <label class="field-label">常用动作
+          <input id="man-exercises" type="text" class="text-input" placeholder="如：坐姿推胸、单臂推胸" />
+        </label>
+        <div class="grid-2">
+          <label class="field-label">配重范围
+            <input id="man-weight" type="text" class="text-input" placeholder="如：5–100kg" />
+          </label>
+          <label class="field-label">我的刻度
+            <input id="man-seat" type="text" class="text-input" placeholder="如：坐垫 4 档" />
+          </label>
+        </div>
+        <label class="field-label">备注
+          <input id="man-notes" type="text" class="text-input" placeholder="可选" />
+        </label>
+        <input id="man-patterns" type="hidden" value="" />
+        <button class="btn btn-accent" type="submit">保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：生成训练计划 -->
+  <div id="modal-plan-gen" class="modal-backdrop hidden">
+    <div class="modal-sheet stack">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <h3 class="sheet-title">生成专属训练计划</h3>
+        <button class="icon-close" data-close="modal-plan-gen" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="plan-gen-form" class="stack">
+        <label class="field-label">补充偏好（可选）
+          <textarea id="plan-custom-instruction" rows="3" class="text-input" placeholder="如：重点强化上胸与背阔肌，周中加两次有氧"></textarea>
+        </label>
+        <div id="plan-gen-progress" class="progress-banner hidden">正在为你制定训练计划...</div>
+        <button id="btn-submit-plan-gen" class="btn btn-accent" type="submit">开始生成</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：通用底抽屉 -->
+  <div id="modal-dynamic-sheet" class="modal-backdrop hidden">
+    <div class="modal-sheet stack">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <h3 id="dyn-sheet-title" class="sheet-title"></h3>
+        <button class="icon-close" data-close="modal-dynamic-sheet" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div id="dyn-sheet-body" class="stack"></div>
+    </div>
+  </div>
+
+  <input id="import-backup-input" type="file" accept="application/json,.json" hidden />
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
